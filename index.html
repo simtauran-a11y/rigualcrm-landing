@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RigualCRM — Le CRM des architectes</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=DM+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --noir:#0E0E0C;
+  --blanc:#F7F4EE;
+  --pierre:#E2DDD3;
+  --pierre-2:#CCC7BB;
+  --ardoise:#1C1C19;
+  --ardoise-2:#252521;
+  --gris:#8A8880;
+  --accent:#B8722E;
+  --accent-pale:#F2E4D0;
+  --vert:#2E6645;
+  --vert-pale:#D0E8D8;
+  --wa:#25D366;
+  --wa-dark:#128C7E;
+  --crm-sidebar:#1A1F2E;
+  --crm-blue:#3B6FE8;
+  --crm-blue-bg:#2A3550;
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{background:var(--blanc);color:var(--noir);font-family:'Outfit',sans-serif;line-height:1.55;overflow-x:hidden}
+
+/* ─── NAV ─── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  padding:1.1rem 3.5rem;display:flex;justify-content:space-between;align-items:center;
+  background:rgba(247,244,238,0.92);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--pierre)
+}
+.nav-logo{font-family:'DM Mono',monospace;font-size:1.05rem;font-weight:500;letter-spacing:.04em;display:flex;align-items:center;gap:.4rem}
+.nav-logo-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.nav-links{display:flex;gap:2.5rem;align-items:center}
+.nav-links a{font-size:.82rem;font-weight:400;text-decoration:none;color:var(--gris);letter-spacing:.03em;transition:color .2s}
+.nav-links a:hover{color:var(--noir)}
+.nav-cta{background:var(--noir);color:var(--blanc);font-size:.78rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:.65rem 1.6rem;border-radius:2px;text-decoration:none;transition:background .2s}
+.nav-cta:hover{background:var(--accent)}
+
+/* ─── HERO ─── */
+.hero{min-height:100vh;padding:7rem 3.5rem 4rem;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;max-width:1280px;margin:0 auto}
+.hero-tag{display:inline-flex;align-items:center;gap:.5rem;font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);background:var(--accent-pale);padding:.35rem .9rem;border-radius:20px;margin-bottom:1.8rem}
+.hero-tag-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+h1{font-family:'Cormorant Garamond',serif;font-size:clamp(3rem,5vw,5rem);font-weight:600;line-height:1.0;margin-bottom:1.75rem}
+h1 em{font-style:italic;color:var(--accent)}
+.hero-desc{font-size:1rem;font-weight:300;color:var(--gris);line-height:1.8;max-width:480px;margin-bottom:2.5rem}
+.hero-actions{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-bottom:3rem}
+.btn-primary{background:var(--noir);color:var(--blanc);font-size:.82rem;font-weight:500;letter-spacing:.08em;padding:.9rem 2rem;border-radius:2px;text-decoration:none;transition:background .2s;display:inline-flex;align-items:center;gap:.5rem}
+.btn-primary:hover{background:var(--accent)}
+.btn-wa{background:var(--wa);color:#fff;font-size:.82rem;font-weight:500;padding:.9rem 1.8rem;border-radius:2px;text-decoration:none;display:inline-flex;align-items:center;gap:.5rem;transition:background .2s}
+.btn-wa:hover{background:var(--wa-dark)}
+.hero-proof{display:flex;align-items:center;gap:1.5rem;font-size:.78rem;color:var(--gris);font-weight:300}
+.proof-stars{color:var(--accent)}
+.proof-sep{color:var(--pierre-2)}
+.hero-right{display:flex;flex-direction:column;gap:1.5rem}
+
+/* ─── MOCKUP SHELL ─── */
+.mockup-shell{background:var(--ardoise);border-radius:8px;overflow:hidden;box-shadow:0 28px 70px rgba(0,0,0,.25)}
+.mockup-bar{background:#141412;padding:.65rem 1rem;display:flex;align-items:center;gap:.45rem;border-bottom:1px solid rgba(255,255,255,.05)}
+.dot-r{width:10px;height:10px;border-radius:50%;background:#FF5F56}
+.dot-y{width:10px;height:10px;border-radius:50%;background:#FFBD2E}
+.dot-g{width:10px;height:10px;border-radius:50%;background:#27C93F}
+.mockup-filename{margin-left:.5rem;font-family:'DM Mono',monospace;font-size:.62rem;color:rgba(255,255,255,.2);letter-spacing:.1em}
+
+/* ─── CRM INTERFACE ─── */
+.crm-shell{display:flex;height:100%}
+.crm-sidebar{width:180px;background:var(--crm-sidebar);flex-shrink:0;padding:.75rem 0}
+.crm-logo-area{padding:.5rem 1rem 1rem;border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:.5rem}
+.crm-logo-name{font-family:'DM Mono',monospace;font-size:.72rem;font-weight:500;color:#fff}
+.crm-logo-sub{font-size:.58rem;color:rgba(255,255,255,.3);letter-spacing:.06em}
+.crm-nav-item{display:flex;align-items:center;gap:.6rem;padding:.45rem 1rem;font-size:.7rem;color:rgba(255,255,255,.45);cursor:default;transition:all .15s}
+.crm-nav-item.active{background:var(--crm-blue-bg);color:#fff;border-right:2px solid var(--crm-blue)}
+.crm-nav-item svg{width:13px;height:13px;opacity:.6}
+.crm-nav-item.active svg{opacity:1}
+.crm-main{flex:1;background:#fff;overflow:hidden}
+.crm-topbar{background:#fff;padding:.6rem 1.25rem;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+.crm-search{background:#f5f5f5;border:1px solid #e8e8e8;border-radius:6px;padding:.3rem .75rem;font-size:.68rem;color:#999;font-family:'DM Mono',monospace;display:flex;align-items:center;gap:.4rem}
+.crm-topright{display:flex;align-items:center;gap:.75rem;font-size:.68rem;color:#666}
+.crm-badge{background:var(--crm-blue);color:#fff;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;font-size:.55rem}
+.crm-content{padding:1.25rem}
+
+/* ─── DASHBOARD MOCKUP ─── */
+.dash-title-block{margin-bottom:1rem}
+.dash-main-title{font-size:.95rem;font-weight:700;color:#1a1f2e}
+.dash-sub{font-size:.65rem;color:#999}
+.dash-tabs{display:flex;gap:.5rem;margin-bottom:1rem}
+.dash-tab{font-size:.65rem;padding:.3rem .75rem;border-radius:6px;border:1px solid #e0e0e0;color:#666;cursor:default}
+.dash-tab.active{border-color:var(--crm-blue);color:var(--crm-blue);font-weight:500}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-bottom:1rem}
+.kpi-card{background:#fff;border:1px solid #eee;border-radius:8px;padding:.75rem;display:flex;align-items:flex-start;gap:.5rem}
+.kpi-icon{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.7rem;flex-shrink:0}
+.kpi-num{font-size:1.1rem;font-weight:700;color:#1a1f2e;line-height:1}
+.kpi-lbl{font-size:.58rem;color:#999;margin-top:.15rem}
+.kpi-sub{font-size:.55rem;color:#bbb}
+.dash-bottom{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.dash-widget{background:#fff;border:1px solid #eee;border-radius:8px;padding:.85rem}
+.dash-widget-title{font-size:.72rem;font-weight:600;color:#1a1f2e;margin-bottom:.65rem}
+.bar-row{display:flex;align-items:center;gap:.5rem;margin-bottom:.45rem}
+.bar-label{font-size:.62rem;color:#666;width:65px;flex-shrink:0}
+.bar-track{flex:1;height:6px;background:#f0f0f0;border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px}
+.bar-val{font-size:.6rem;color:#999;width:18px;text-align:right}
+.collab-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;font-size:.65rem}
+.collab-name{color:#1a1f2e;font-weight:500}
+.collab-meta{color:#999}
+.collab-bar-track{width:80px;height:4px;background:#f0f0f0;border-radius:2px;overflow:hidden;margin-top:.2rem}
+
+/* ─── PROJETS MOCKUP ─── */
+.proj-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.proj-title{font-size:.95rem;font-weight:700;color:#1a1f2e}
+.proj-badge{background:#e8f0fe;color:var(--crm-blue);font-size:.62rem;font-weight:600;padding:.2rem .5rem;border-radius:12px;margin-left:.4rem}
+.btn-blue{background:var(--crm-blue);color:#fff;font-size:.65rem;padding:.35rem .75rem;border-radius:6px;border:none;cursor:default;display:flex;align-items:center;gap:.3rem}
+.proj-filters{display:flex;gap:.5rem;margin-bottom:.85rem;align-items:center}
+.proj-search{background:#f5f5f5;border:1px solid #e8e8e8;border-radius:6px;padding:.3rem .65rem;font-size:.65rem;color:#bbb;flex:1}
+.filter-btn{font-size:.62rem;padding:.28rem .65rem;border-radius:20px;border:1px solid #e0e0e0;color:#666;cursor:default}
+.filter-btn.active{background:var(--crm-blue);color:#fff;border-color:var(--crm-blue)}
+.residence-group{margin-bottom:.75rem}
+.residence-header{display:flex;align-items:center;gap:.5rem;padding:.4rem 0;border-bottom:1px solid #f0f0f0;margin-bottom:.4rem}
+.res-icon{width:20px;height:20px;background:#e8f0fe;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.6rem}
+.res-name{font-size:.72rem;font-weight:600;color:#1a1f2e}
+.res-syndic{font-size:.6rem;color:#999;margin-left:auto}
+.res-count{font-size:.6rem;color:var(--crm-blue);background:#e8f0fe;padding:.1rem .4rem;border-radius:10px}
+.proj-row{display:flex;align-items:center;gap:.75rem;padding:.45rem .5rem;border-radius:6px;margin-bottom:.25rem;cursor:default}
+.proj-row:hover{background:#f8f8f8}
+.proj-name{font-size:.72rem;font-weight:500;color:#1a1f2e;flex:1}
+.proj-type{font-size:.58rem;color:#999}
+.status-badge{font-size:.58rem;padding:.18rem .5rem;border-radius:12px}
+.status-en-cours{background:#e8f0fe;color:var(--crm-blue)}
+.status-litige{background:#fce8e8;color:#d93025}
+.collab-avatar{width:20px;height:20px;border-radius:50%;background:var(--crm-blue);color:#fff;font-size:.55rem;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.proj-budget{font-size:.68rem;font-weight:600;color:#1a1f2e;text-align:right;min-width:70px}
+.proj-arrow{font-size:.65rem;color:#ccc}
+
+/* ─── PHASES MOCKUP ─── */
+.phase-tabs{display:flex;gap:.35rem;margin-bottom:1rem;overflow-x:auto}
+.phase-tab{font-size:.62rem;padding:.28rem .65rem;border-radius:6px;border:1px solid #e8e8e8;color:#666;white-space:nowrap;cursor:default;display:flex;align-items:center;gap:.3rem}
+.phase-tab.active{border-color:var(--crm-blue);color:var(--crm-blue);font-weight:500}
+.phase-tab-badge{background:var(--crm-blue);color:#fff;border-radius:8px;padding:.05rem .3rem;font-size:.55rem}
+.phases-summary{display:flex;gap:.75rem;margin-bottom:.85rem;font-size:.62rem}
+.phases-sum-item{color:#666}
+.phases-sum-item strong{color:#1a1f2e;font-weight:600}
+.phases-table{}
+.phases-thead{display:grid;grid-template-columns:2fr 1fr 1fr 1.2fr 1fr;gap:.5rem;padding:.35rem .5rem;font-size:.6rem;color:#999;border-bottom:1px solid #eee;text-transform:uppercase;letter-spacing:.05em}
+.phases-row{display:grid;grid-template-columns:2fr 1fr 1fr 1.2fr 1fr;gap:.5rem;padding:.5rem;border-bottom:1px solid #f5f5f5;align-items:center}
+.phases-row:hover{background:#fafafa}
+.phase-code{font-family:'DM Mono',monospace;font-size:.58rem;color:#999;background:#f5f5f5;padding:.1rem .3rem;border-radius:3px;margin-right:.3rem}
+.phase-name-cell{font-size:.68rem;color:#1a1f2e;display:flex;align-items:center}
+.phase-pct{font-size:.68rem;color:#666;text-align:center}
+.phase-amount{font-size:.68rem;font-weight:500;color:#1a1f2e;text-align:right}
+.phase-status-badge{font-size:.58rem;padding:.18rem .5rem;border-radius:12px;display:inline-flex;align-items:center;gap:.25rem}
+.phase-validee{background:#e8f8ed;color:#1e7e34}
+.phase-en-cours{background:#e8f0fe;color:var(--crm-blue)}
+.phase-attente{background:#f5f5f5;color:#999}
+.phase-pv{font-size:.58rem;color:var(--crm-blue);cursor:default}
+
+/* ─── GÉNÉRATEUR IA MOCKUP ─── */
+.gen-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.25rem}
+.gen-title{font-size:.95rem;font-weight:700;color:#1a1f2e}
+.gen-sub{font-size:.62rem;color:#999;margin-bottom:.85rem}
+.gen-tabs{display:flex;gap:.35rem;margin-bottom:.85rem}
+.gen-tab{font-size:.62rem;padding:.28rem .65rem;border-radius:6px;border:1px solid #e8e8e8;color:#666;cursor:default;display:flex;align-items:center;gap:.3rem}
+.gen-tab.active{background:#f0f4ff;border-color:var(--crm-blue);color:var(--crm-blue);font-weight:500}
+.gen-body{display:grid;grid-template-columns:1fr 1.6fr;gap:.75rem}
+.gen-left{}
+.gen-left-title{font-size:.62rem;font-weight:600;color:#1a1f2e;margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.06em}
+.template-row{padding:.4rem .6rem;border-radius:6px;font-size:.65rem;color:#444;cursor:default;display:flex;align-items:center;justify-content:space-between;border:1px solid transparent;margin-bottom:.25rem}
+.template-row.active{background:#f0f4ff;border-color:#c7d8fc;color:var(--crm-blue)}
+.template-row:hover:not(.active){background:#f8f8f8}
+.template-type{font-size:.55rem;color:#999;background:#f5f5f5;padding:.08rem .35rem;border-radius:8px}
+.template-type.cctp{background:#e8f8ed;color:#1e7e34}
+.gen-right{background:#f9f9f9;border:1px solid #eee;border-radius:6px;padding:.75rem;position:relative}
+.gen-doc-header{font-family:'DM Mono',monospace;font-size:.6rem;color:#666;margin-bottom:.6rem;padding-bottom:.5rem;border-bottom:1px solid #eee}
+.gen-doc-title{font-size:.72rem;font-weight:700;color:#1a1f2e;margin-bottom:.3rem}
+.gen-doc-meta{font-size:.58rem;color:#999;margin-bottom:.6rem}
+.gen-section{margin-bottom:.5rem}
+.gen-section-title{font-size:.62rem;font-weight:600;color:#1a1f2e;margin-bottom:.25rem}
+.gen-section-text{font-size:.58rem;color:#555;line-height:1.5}
+.ai-badge{position:absolute;top:.5rem;right:.5rem;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-size:.55rem;padding:.2rem .5rem;border-radius:10px;display:flex;align-items:center;gap:.25rem}
+.gen-actions{display:flex;gap:.4rem;margin-top:.65rem}
+.gen-btn{font-size:.6rem;padding:.28rem .6rem;border-radius:5px;cursor:default}
+.gen-btn-primary{background:var(--crm-blue);color:#fff}
+.gen-btn-secondary{background:#f0f0f0;color:#444;border:1px solid #e0e0e0}
+
+/* ─── LITIGES MOCKUP ─── */
+.lit-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.25rem}
+.lit-title{font-size:.95rem;font-weight:700;color:#1a1f2e}
+.lit-sub{font-size:.62rem;color:#999;margin-bottom:.85rem}
+.lit-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-bottom:.85rem}
+.lit-kpi{background:#fff;border:1px solid #eee;border-radius:8px;padding:.6rem .75rem;text-align:center}
+.lit-kpi-icon{font-size:.9rem;margin-bottom:.2rem}
+.lit-kpi-label{font-size:.58rem;color:#999}
+.lit-kpi-num{font-size:1.1rem;font-weight:700;color:#1a1f2e;line-height:1}
+.lit-kpi.maf .lit-kpi-num{color:#1e7e34}
+.lit-filters{display:flex;gap:.4rem;margin-bottom:.75rem}
+.lit-filter{font-size:.62rem;padding:.25rem .6rem;border-radius:20px;border:1px solid #e0e0e0;color:#666;cursor:default}
+.lit-filter.active{background:var(--crm-blue);color:#fff;border-color:var(--crm-blue)}
+.lit-table-head{display:grid;grid-template-columns:2fr 1.5fr 1fr 1fr 0.8fr 1fr;gap:.5rem;padding:.3rem .5rem;font-size:.58rem;color:#999;border-bottom:1px solid #eee;text-transform:uppercase;letter-spacing:.05em}
+.lit-row{display:grid;grid-template-columns:2fr 1.5fr 1fr 1fr 0.8fr 1fr;gap:.5rem;padding:.5rem;border-bottom:1px solid #f5f5f5;align-items:center;cursor:default}
+.lit-row:hover{background:#fafafa}
+.lit-name{font-size:.68rem;font-weight:500;color:#1a1f2e}
+.lit-proj{font-size:.58rem;color:#999}
+.lit-statut{font-size:.58rem;padding:.15rem .45rem;border-radius:10px}
+.stat-amiable{background:#fff8e1;color:#f59e0b}
+.stat-precontentieux{background:#fce8e8;color:#d93025}
+.stat-resolu{background:#e8f8ed;color:#1e7e34}
+.lit-montant{font-size:.65rem;font-weight:600;color:#1a1f2e}
+.maf-badge{font-size:.58rem;padding:.15rem .4rem;border-radius:8px}
+.maf-oui{background:#e8f8ed;color:#1e7e34}
+.maf-non{background:#f5f5f5;color:#999}
+.lit-date{font-size:.6rem;color:#999}
+
+/* ─── STATS BAND ─── */
+.stats-band{background:var(--noir);display:grid;grid-template-columns:repeat(4,1fr)}
+.stat-cell{padding:2.5rem 2rem;text-align:center;border-right:1px solid rgba(255,255,255,.06)}
+.stat-cell:last-child{border-right:none}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:3rem;color:var(--accent);line-height:1;margin-bottom:.4rem}
+.stat-lbl{font-family:'DM Mono',monospace;font-size:.64rem;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.12em;line-height:1.5}
+
+/* ─── SECTIONS ─── */
+.section-tag{font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--accent);margin-bottom:1.1rem}
+.section-h{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,3.5vw,3.2rem);font-weight:600;line-height:1.1;margin-bottom:1.2rem}
+.section-h em{font-style:italic}
+.section-p{font-size:1rem;font-weight:300;color:var(--gris);line-height:1.8;max-width:560px}
+.divider{width:40px;height:2px;background:var(--accent);margin:1.4rem 0 2rem}
+
+/* ─── PROBLÈME ─── */
+.problem-wrap{background:var(--blanc)}
+.problem-inner{padding:6.5rem 3.5rem;max-width:1280px;margin:0 auto}
+.problem-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start;margin-top:1rem}
+.pain-cards{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--pierre)}
+.pain-card{background:var(--blanc);padding:2rem 1.75rem}
+.pain-n{font-family:'Cormorant Garamond',serif;font-size:3.5rem;color:var(--pierre);line-height:1;margin-bottom:1.1rem}
+.pain-t{font-size:.9rem;font-weight:500;margin-bottom:.65rem}
+.pain-d{font-size:.82rem;color:var(--gris);line-height:1.7}
+.quote-block{background:var(--ardoise);color:var(--blanc);padding:2.75rem;border-radius:4px;position:relative}
+.quote-block::before{content:'\201C';font-family:'Cormorant Garamond',serif;font-size:7rem;color:var(--accent);opacity:.2;position:absolute;top:.5rem;left:1.5rem;line-height:1}
+.quote-block blockquote{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-style:italic;line-height:1.55;margin-bottom:1.5rem;position:relative;z-index:1}
+.quote-author{font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;color:var(--accent)}
+
+/* ─── DÉCOUVREZ L'OUTIL ─── */
+.decouvrez{background:#FAFAF7;padding:6.5rem 3.5rem}
+.decouvrez-inner{max-width:1280px;margin:0 auto}
+.decouvrez-header{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:end;margin-bottom:4rem}
+
+.tool-tabs{display:flex;gap:0;border:1px solid var(--pierre);border-radius:4px;overflow:hidden;margin-bottom:3.5rem}
+.tool-tab{flex:1;padding:.85rem 1rem;text-align:center;font-size:.78rem;font-weight:400;color:var(--gris);cursor:pointer;background:var(--blanc);border-right:1px solid var(--pierre);transition:all .2s;letter-spacing:.02em}
+.tool-tab:last-child{border-right:none}
+.tool-tab.active{background:var(--noir);color:var(--blanc)}
+.tool-tab:hover:not(.active){background:var(--pierre);color:var(--noir)}
+
+.tool-panel{display:none;grid-template-columns:1fr 1.4fr;gap:5rem;align-items:center}
+.tool-panel.active{display:grid}
+.tool-panel-left{}
+.tool-panel-eyebrow{font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:.75rem}
+.tool-panel-title{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:600;line-height:1.1;margin-bottom:1rem}
+.tool-panel-title em{font-style:italic}
+.tool-panel-desc{font-size:.9rem;font-weight:300;color:var(--gris);line-height:1.8;margin-bottom:1.75rem}
+.tool-bullets{list-style:none;display:flex;flex-direction:column;gap:.7rem}
+.tool-bullets li{font-size:.85rem;color:var(--noir);padding-left:1.25rem;position:relative;line-height:1.5;font-weight:300}
+.tool-bullets li::before{content:'→';position:absolute;left:0;color:var(--accent);font-weight:400}
+.tool-bullets li strong{font-weight:500}
+
+.tool-mockup{border-radius:8px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.15)}
+
+/* ─── WHATSAPP ─── */
+.wa-section{background:var(--ardoise);padding:6.5rem 3.5rem}
+.wa-inner{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:start}
+.wa-section .section-tag{color:var(--wa)}
+.wa-section .section-h{color:var(--blanc)}
+.wa-section .section-p{color:rgba(255,255,255,.45)}
+.wa-section .divider{background:var(--wa)}
+
+.wa-intro-points{display:flex;flex-direction:column;gap:.85rem;margin-top:2rem}
+.wa-point{display:flex;gap:.85rem;align-items:flex-start}
+.wa-point-icon{width:36px;height:36px;border-radius:6px;background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.2);display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
+.wa-point-text strong{display:block;font-size:.88rem;color:rgba(255,255,255,.9);margin-bottom:.2rem;font-weight:500}
+.wa-point-text span{font-size:.78rem;color:rgba(255,255,255,.4);line-height:1.5}
+
+.wa-phone{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.4);max-height:680px;display:flex;flex-direction:column}
+.wa-phone-header{background:var(--wa-dark);padding:1rem 1.25rem;display:flex;align-items:center;gap:.85rem;flex-shrink:0}
+.wa-phone-avatar{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-weight:500;font-size:.85rem;color:#fff;flex-shrink:0}
+.wa-phone-name{font-size:.9rem;font-weight:600;color:#fff}
+.wa-phone-status{font-size:.68rem;color:rgba(255,255,255,.65)}
+.wa-phone-body{background:#ECE5DD;padding:1rem;display:flex;flex-direction:column;gap:.7rem;overflow-y:auto;flex:1}
+.wm{max-width:88%;padding:.7rem 1rem;border-radius:10px;font-size:.78rem;line-height:1.5}
+.wm.out{background:#DCF8C6;align-self:flex-end;border-bottom-right-radius:2px;color:#111}
+.wm.in{background:#fff;align-self:flex-start;border-bottom-left-radius:2px;color:#111}
+.wm-name{font-size:.62rem;font-weight:600;color:var(--wa-dark);margin-bottom:.3rem;font-family:'DM Mono',monospace}
+.wm-time{font-size:.58rem;color:rgba(0,0,0,.3);margin-top:.3rem;text-align:right}
+.wm-date-sep{text-align:center;font-size:.62rem;color:rgba(0,0,0,.35);background:rgba(255,255,255,.6);padding:.2rem .7rem;border-radius:10px;align-self:center;margin:.25rem 0}
+.wm strong{font-weight:600}
+.wm-list{margin:.3rem 0 .1rem;padding-left:.1rem;list-style:none;display:flex;flex-direction:column;gap:.2rem}
+.wm-list li{font-size:.75rem;color:#333;display:flex;gap:.4rem}
+.wm-list li::before{content:'—';color:var(--wa-dark);flex-shrink:0}
+.wm-highlight{background:rgba(37,211,102,.08);border-left:2px solid var(--wa);padding:.3rem .5rem;border-radius:0 4px 4px 0;margin:.3rem 0;font-size:.73rem}
+
+/* ─── FEATURES ─── */
+.features-wrap{background:var(--blanc)}
+.features-inner{padding:6.5rem 3.5rem;max-width:1280px;margin:0 auto}
+.features-header{display:grid;grid-template-columns:1fr 2fr;gap:4rem;align-items:end;margin-bottom:4rem}
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--pierre);border:1px solid var(--pierre);border-radius:4px;overflow:hidden}
+.feat{background:var(--blanc);padding:2.25rem 2rem;transition:background .2s}
+.feat:hover{background:#FDFBF7}
+.feat-ico{width:44px;height:44px;background:var(--accent-pale);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:1.25rem}
+.feat-t{font-size:.95rem;font-weight:500;margin-bottom:.6rem}
+.feat-d{font-size:.82rem;color:var(--gris);line-height:1.7}
+.feat-tags{margin-top:1.1rem;display:flex;flex-wrap:wrap;gap:.35rem}
+.feat-tag{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:var(--accent-pale);padding:.2rem .55rem;border-radius:20px}
+
+/* ─── POUR QUI ─── */
+.forqui-wrap{background:var(--ardoise);padding:6.5rem 3.5rem}
+.forqui-inner{max-width:1280px;margin:0 auto}
+.forqui-wrap .section-tag{color:var(--accent)}
+.forqui-wrap .section-h{color:var(--blanc)}
+.forqui-wrap .divider{background:var(--accent)}
+.profiles{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.06);margin-top:3.5rem;border:1px solid rgba(255,255,255,.06);border-radius:4px;overflow:hidden}
+.profile{background:var(--ardoise);padding:2.5rem 2rem}
+.profile.featured{background:#202020}
+.profile-size{font-family:'Cormorant Garamond',serif;font-size:3rem;color:var(--accent);line-height:1;margin-bottom:.4rem}
+.profile-type{font-size:.9rem;font-weight:500;color:rgba(255,255,255,.8);margin-bottom:1.25rem;padding-bottom:1.25rem;border-bottom:1px solid rgba(255,255,255,.07)}
+.profile-pts{list-style:none;display:flex;flex-direction:column;gap:.65rem}
+.profile-pts li{font-size:.82rem;color:rgba(255,255,255,.4);font-weight:300;padding-left:1rem;position:relative;line-height:1.5}
+.profile-pts li::before{content:'—';position:absolute;left:0;color:var(--accent)}
+
+/* ─── CTA ─── */
+.cta-wrap{background:var(--noir);padding:7.5rem 3.5rem;text-align:center;position:relative;overflow:hidden}
+.cta-wrap::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:600px;border-radius:50%;border:1px solid rgba(184,114,46,.1);pointer-events:none}
+.cta-wrap::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:900px;height:900px;border-radius:50%;border:1px solid rgba(184,114,46,.05);pointer-events:none}
+.cta-inner{max-width:640px;margin:0 auto;position:relative;z-index:1}
+.cta-wrap .section-tag{color:var(--accent);display:block;margin-bottom:1.2rem}
+.cta-wrap .section-h{color:var(--blanc);font-size:clamp(2.2rem,4vw,3.5rem);margin-bottom:1.5rem}
+.cta-desc{font-size:1rem;font-weight:300;color:rgba(255,255,255,.4);margin-bottom:2.75rem;line-height:1.8}
+.cta-actions{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+
+footer{background:#0A0A08;color:rgba(255,255,255,.2);padding:2.5rem 3.5rem;display:flex;justify-content:space-between;align-items:center;font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.06em}
+.footer-logo{font-size:1rem;font-weight:500;display:flex;align-items:center;gap:.4rem}
+.footer-logo-dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.fu{animation:fadeUp .65s ease both}
+.d1{animation-delay:.08s}.d2{animation-delay:.18s}.d3{animation-delay:.3s}.d4{animation-delay:.44s}.d5{animation-delay:.58s}
+
+@media(max-width:960px){
+  nav{padding:1rem 1.5rem}.nav-links{display:none}
+  .hero,.problem-inner,.decouvrez,.wa-section,.features-inner,.forqui-wrap,.cta-wrap{padding:4rem 1.5rem}
+  .hero,.problem-grid,.decouvrez-header,.tool-panel,.wa-inner,.features-header{grid-template-columns:1fr;gap:2.5rem}
+  .hero{padding-top:6rem}
+  .stats-band{grid-template-columns:1fr 1fr}
+  .pain-cards,.features-grid,.profiles{grid-template-columns:1fr}
+  .tool-tabs{flex-wrap:wrap}
+  .lit-kpis{grid-template-columns:1fr 1fr}
+  footer{flex-direction:column;gap:1rem;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"><span class="nav-logo-dot"></span>RigualCRM</div>
+  <div class="nav-links">
+    <a href="#outil">L'outil</a>
+    <a href="#whatsapp">WhatsApp</a>
+    <a href="#fonctionnalites">Fonctionnalités</a>
+    <a href="#demo" class="nav-cta">Réserver une démo</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <div class="hero-tag fu"><span class="hero-tag-dot"></span>CRM · Architecture · 5–30 personnes</div>
+    <h1 class="fu d1">Vos phases.<br>Vos honoraires.<br><em>Tout au même endroit.</em></h1>
+    <p class="hero-desc fu d2">La plupart des cabinets d'architecture gèrent encore leurs projets sur Excel. RigualCRM est le premier outil pensé pour votre métier — de l'ESQ à la réception, pilotable depuis WhatsApp.</p>
+    <div class="hero-actions fu d3">
+      <a href="#demo" class="btn-primary">Essayer 30 jours gratuits →</a>
+      <a href="#whatsapp" class="btn-wa">💬 Voir la démo WhatsApp</a>
+    </div>
+    <div class="hero-proof fu d4">
+      <div><div class="proof-stars">★★★★★</div><div>4.9 · 180+ cabinets</div></div>
+      <span class="proof-sep">|</span><div>Aucune carte bancaire</div>
+      <span class="proof-sep">|</span><div>Opérationnel en 48h</div>
+    </div>
+  </div>
+
+  <div class="hero-right fu d5">
+    <!-- Dashboard Hero Mockup -->
+    <div class="mockup-shell">
+      <div class="mockup-bar"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div><span class="mockup-filename">rigualcrm · dashboard</span></div>
+      <div class="crm-shell">
+        <div class="crm-sidebar">
+          <div class="crm-logo-area"><div class="crm-logo-name">RigualCRM</div><div class="crm-logo-sub">Gestion Architecture</div></div>
+          <div class="crm-nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard</div>
+          <div class="crm-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Projets</div>
+          <div class="crm-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Situations</div>
+          <div class="crm-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Tâches</div>
+          <div class="crm-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Réunions</div>
+          <div class="crm-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>Litiges</div>
+          <div class="crm-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Comptabilité</div>
+        </div>
+        <div class="crm-main">
+          <div class="crm-topbar">
+            <div class="crm-search">🔍 <span>Rechercher...</span></div>
+            <div class="crm-topright"><span style="color:#e53935;font-size:.65rem">● Présidence</span><div class="crm-badge">3</div><span style="background:#3B6FE8;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:600">AR</span></div>
+          </div>
+          <div class="crm-content">
+            <div class="dash-title-block"><div class="dash-main-title">Tableau de bord</div><div class="dash-sub">Vue d'ensemble de votre activité</div></div>
+            <div class="dash-tabs"><div class="dash-tab active">Opérationnel</div><div class="dash-tab">Direction</div><div class="dash-tab">Prévisionnel</div></div>
+            <div class="kpi-grid">
+              <div class="kpi-card"><div class="kpi-icon" style="background:#e8f0fe">📋</div><div><div class="kpi-num">7</div><div class="kpi-lbl">Syndics actifs</div><div class="kpi-sub">6 copropriétés</div></div></div>
+              <div class="kpi-card"><div class="kpi-icon" style="background:#e8f8ed">🏗️</div><div><div class="kpi-num">5</div><div class="kpi-lbl">Projets en cours</div><div class="kpi-sub">Budget : 20,2M€</div></div></div>
+              <div class="kpi-card"><div class="kpi-icon" style="background:#fff8e1">📄</div><div><div class="kpi-num">2</div><div class="kpi-lbl">PPH actives</div><div class="kpi-sub">0 en attente</div></div></div>
+              <div class="kpi-card"><div class="kpi-icon" style="background:#fce8e8">⚠️</div><div><div class="kpi-num" style="color:#d93025">0</div><div class="kpi-lbl">Tâches urgentes</div><div class="kpi-sub" style="color:#d93025">1 en retard</div></div></div>
+            </div>
+            <div class="dash-bottom">
+              <div class="dash-widget">
+                <div class="dash-widget-title">Vue d'ensemble</div>
+                <div class="bar-row"><span class="bar-label">Syndics</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#3B6FE8"></div></div><span class="bar-val">7</span></div>
+                <div class="bar-row"><span class="bar-label">Copropriétés</span><div class="bar-track"><div class="bar-fill" style="width:85%;background:#34a853"></div></div><span class="bar-val">6</span></div>
+                <div class="bar-row"><span class="bar-label">Projets</span><div class="bar-track"><div class="bar-fill" style="width:70%;background:#fbbc04"></div></div><span class="bar-val">5</span></div>
+              </div>
+              <div class="dash-widget">
+                <div class="dash-widget-title">Charge de travail</div>
+                <div class="collab-row"><div><div class="collab-name">Nicolas DVORAK</div><div class="collab-meta">Chargé d'affaires · 1 projet</div><div class="collab-bar-track"><div style="height:100%;width:30%;background:#3B6FE8;border-radius:2px"></div></div></div></div>
+                <div class="collab-row"><div><div class="collab-name">Thomas ESCANDELL</div><div class="collab-meta">Chargé d'affaires · 2 projets</div><div class="collab-bar-track"><div style="height:100%;width:65%;background:#3B6FE8;border-radius:2px"></div></div></div></div>
+                <div class="collab-row"><div><div class="collab-name">Mezyane AABACH</div><div class="collab-meta">Chargé d'affaires · 0 projet</div><div class="collab-bar-track"><div style="height:100%;width:5%;background:#3B6FE8;border-radius:2px"></div></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-band">
+  <div class="stat-cell"><div class="stat-num">9</div><div class="stat-lbl">Phases mission<br>nativement intégrées</div></div>
+  <div class="stat-cell"><div class="stat-num">5+</div><div class="stat-lbl">Taille cible<br>du cabinet</div></div>
+  <div class="stat-cell"><div class="stat-num">48h</div><div class="stat-lbl">Pour être<br>opérationnel</div></div>
+  <div class="stat-cell"><div class="stat-num">0€</div><div class="stat-lbl">Coût d'implémentation<br>vs 50k€ sur Dynamics</div></div>
+</div>
+
+<!-- PROBLÈME -->
+<div class="problem-wrap">
+  <div class="problem-inner">
+    <div class="problem-grid">
+      <div>
+        <p class="section-tag">Le problème</p>
+        <h2 class="section-h">Excel ne suit pas vos projets.<br><em>Vous, si.</em></h2>
+        <div class="divider"></div>
+        <p class="section-p">Un cabinet de 5 à 30 personnes gère simultanément des projets à phases multiples, des honoraires échelonnés, des marchés de travaux, des litiges. Aucun outil généraliste ne comprend cette réalité.</p>
+        <div class="quote-block" style="margin-top:2rem">
+          <blockquote>"On passe autant de temps à gérer les fichiers qu'à concevoir. On ne sait jamais vraiment où on en est financièrement."</blockquote>
+          <div class="quote-author">Architecte associé · Cabinet de 14 personnes · Lyon</div>
+        </div>
+      </div>
+      <div class="pain-cards">
+        <div class="pain-card"><div class="pain-n">01</div><div class="pain-t">Phases perdues dans des tableurs</div><p class="pain-d">ESQ, APS, APD, PRO, DCE, ACT… Retrouver où en est chaque projet nécessite d'ouvrir trois fichiers. Les relances se perdent.</p></div>
+        <div class="pain-card"><div class="pain-n">02</div><div class="pain-t">Honoraires impossibles à piloter</div><p class="pain-d">Combien avez-vous encaissé ce mois-ci ? Quel projet est en retard ? Sans outil dédié, la réponse prend une demi-journée.</p></div>
+        <div class="pain-card"><div class="pain-n">03</div><div class="pain-t">Les CCTP rédigés de zéro</div><p class="pain-d">Chaque nouveau projet repart d'une feuille blanche. Des heures perdues à réécrire des clauses techniques que vous maîtrisez par cœur.</p></div>
+        <div class="pain-card"><div class="pain-n">04</div><div class="pain-t">Marchés et litiges éparpillés</div><p class="pain-d">Documents, contrats, MAF, assurances — tout ça dans des dossiers mail. Le risque juridique est permanent.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DÉCOUVREZ L'OUTIL -->
+<div class="decouvrez" id="outil">
+  <div class="decouvrez-inner">
+    <div class="decouvrez-header">
+      <div>
+        <p class="section-tag">Découvrez l'outil</p>
+        <h2 class="section-h">Conçu par des gens<br>qui connaissent<br><em>le CCTP.</em></h2>
+        <div class="divider"></div>
+      </div>
+      <p class="section-p">Pas un CRM généraliste habillé en bleu. Une interface pensée pour les architectes, avec le vocabulaire, les phases et les mécanismes de votre métier — nativement.</p>
+    </div>
+
+    <div class="tool-tabs">
+      <div class="tool-tab active" onclick="showPanel('projets',this)">Projets & Phases</div>
+      <div class="tool-tab" onclick="showPanel('generateur',this)">Générateur IA & CCTP</div>
+      <div class="tool-tab" onclick="showPanel('litiges',this)">Litiges & MAF</div>
+      <div class="tool-tab" onclick="showPanel('direction',this)">Pilotage Direction</div>
+    </div>
+
+    <!-- PANEL 1 — PROJETS -->
+    <div class="tool-panel active" id="panel-projets">
+      <div class="tool-panel-left">
+        <div class="tool-panel-eyebrow">Projets & Phases</div>
+        <h3 class="tool-panel-title">Toutes vos affaires,<br><em>une vue.</em></h3>
+        <p class="tool-panel-desc">Chaque projet, chaque phase de mission, chaque montant d'honoraires — visible en un coup d'œil. Groupés par résidence, filtrables par statut, accessibles en un clic.</p>
+        <ul class="tool-bullets">
+          <li><strong>9 phases nativement intégrées</strong> — EP, ESQ, APS, APD, PRO, DCE, ACT, AOR, DET avec suivi des % et montants</li>
+          <li><strong>Validation phase par phase</strong> — génération automatique du PV de validation à chaque étape</li>
+          <li><strong>Suivi financier en temps réel</strong> — honoraires validés, reste à percevoir, situations en attente</li>
+        </ul>
+      </div>
+      <div class="tool-mockup">
+        <div class="mockup-bar"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div><span class="mockup-filename">rigualcrm · projets · phases</span></div>
+        <div class="crm-shell" style="height:420px">
+          <div class="crm-sidebar">
+            <div class="crm-logo-area"><div class="crm-logo-name">RigualCRM</div><div class="crm-logo-sub">Gestion Architecture</div></div>
+            <div class="crm-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard</div>
+            <div class="crm-nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Projets</div>
+            <div class="crm-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Situations</div>
+            <div class="crm-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Tâches</div>
+            <div class="crm-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>Litiges</div>
+          </div>
+          <div class="crm-main">
+            <div class="crm-content" style="padding:.85rem">
+              <!-- Projet header -->
+              <div style="margin-bottom:.5rem"><a style="font-size:.62rem;color:#999;display:flex;align-items:center;gap:.25rem">← Projets</a></div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.35rem">
+                <div>
+                  <div style="font-size:.85rem;font-weight:700;color:#1a1f2e">REHABILITATION ENERGETIQUE MPR <span style="background:#e8f0fe;color:#3B6FE8;font-size:.58rem;padding:.15rem .45rem;border-radius:10px;font-weight:500;margin-left:.3rem">En cours</span></div>
+                  <div style="font-size:.62rem;color:#999;margin-top:.15rem">AMOUROUX 1 · IMMOBILIERE DE TOULOUSE</div>
+                </div>
+              </div>
+              <div class="phase-tabs">
+                <div class="phase-tab">Vue générale</div>
+                <div class="phase-tab active">Phases <span class="phase-tab-badge">9</span></div>
+                <div class="phase-tab">Marchés <span style="background:#f0f0f0;color:#999;border-radius:8px;padding:.05rem .3rem;font-size:.55rem">0</span></div>
+                <div class="phase-tab">Situations</div>
+                <div class="phase-tab">Documents</div>
+                <div class="phase-tab">Litiges</div>
+              </div>
+              <div style="font-size:.75rem;font-weight:600;color:#1a1f2e;margin-bottom:.3rem">Phases de mission</div>
+              <div class="phases-summary">
+                <span class="phases-sum-item">Total : <strong>38 200 €</strong></span>
+                <span class="phases-sum-item">Validés : <strong style="color:#1e7e34">11 460 €</strong></span>
+                <span class="phases-sum-item">Reste : <strong style="color:#d93025">26 740 €</strong></span>
+              </div>
+              <div class="phases-thead"><div>Phase</div><div style="text-align:center">%</div><div style="text-align:right">Montant</div><div>Statut</div><div>PV</div></div>
+              <div class="phases-row"><div class="phase-name-cell"><span class="phase-code">EP</span>Études préalables</div><div class="phase-pct">5%</div><div class="phase-amount">1 910 €</div><div><span class="phase-status-badge phase-validee">✓ Validée</span></div><div><span class="phase-pv">↑ PV</span></div></div>
+              <div class="phases-row"><div class="phase-name-cell"><span class="phase-code">ESQ</span>Esquisse</div><div class="phase-pct">10%</div><div class="phase-amount">3 820 €</div><div><span class="phase-status-badge phase-validee">✓ Validée</span></div><div><span class="phase-pv">↑ PV</span></div></div>
+              <div class="phases-row"><div class="phase-name-cell"><span class="phase-code">APS</span>Avant-Projet Sommaire</div><div class="phase-pct">15%</div><div class="phase-amount">5 730 €</div><div><span class="phase-status-badge phase-validee">✓ Validée</span></div><div><span class="phase-pv">↑ PV</span></div></div>
+              <div class="phases-row"><div class="phase-name-cell"><span class="phase-code">APD</span>Avant-Projet Définitif</div><div class="phase-pct">20%</div><div class="phase-amount">7 640 €</div><div><span class="phase-status-badge phase-en-cours">En cours</span></div><div style="color:#ccc;font-size:.58rem">—</div></div>
+              <div class="phases-row" style="opacity:.5"><div class="phase-name-cell"><span class="phase-code">PRO</span>Projet</div><div class="phase-pct">25%</div><div class="phase-amount">9 550 €</div><div><span class="phase-status-badge phase-attente">En attente</span></div><div style="color:#ccc;font-size:.58rem">—</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 2 — GÉNÉRATEUR IA -->
+    <div class="tool-panel" id="panel-generateur">
+      <div class="tool-panel-left">
+        <div class="tool-panel-eyebrow">Générateur IA & CCTP</div>
+        <h3 class="tool-panel-title">Vos CCTP générés<br><em>en quelques secondes.</em></h3>
+        <p class="tool-panel-desc">Importez un ancien PDF, définissez vos variables, et laissez l'IA rédiger les clauses techniques. La bibliothèque CCTP capitalise tout ce que vous avez déjà produit.</p>
+        <ul class="tool-bullets">
+          <li><strong>Import PDF intelligent</strong> — Claude extrait et structure automatiquement le contenu de vos anciens CCTP</li>
+          <li><strong>Variables dynamiques</strong> — [[NOM_PROJET]], [[RESIDENCE]], [[DATE]] remplacés automatiquement</li>
+          <li><strong>Bibliothèque capitalisée</strong> — chaque clause produite enrichit votre base pour les projets suivants</li>
+        </ul>
+      </div>
+      <div class="tool-mockup">
+        <div class="mockup-bar"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div><span class="mockup-filename">rigualcrm · générateur IA</span></div>
+        <div class="crm-shell" style="height:420px">
+          <div class="crm-sidebar">
+            <div class="crm-logo-area"><div class="crm-logo-name">RigualCRM</div><div class="crm-logo-sub">Gestion Architecture</div></div>
+            <div class="crm-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Projets</div>
+            <div class="crm-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>Biblio. CCTP</div>
+            <div class="crm-nav-item active" style="border-right:2px solid #7c3aed;background:rgba(124,58,237,.15)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>Générateur IA</div>
+            <div class="crm-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>Litiges</div>
+          </div>
+          <div class="crm-main">
+            <div class="crm-content" style="padding:.85rem">
+              <div class="gen-header">
+                <div><div class="gen-title">Générateur de documents IA</div><div class="gen-sub">Créez des documents professionnels à partir de templates enrichis par Claude.</div></div>
+                <div class="btn-blue">+ Nouveau template</div>
+              </div>
+              <div class="gen-tabs">
+                <div class="gen-tab active">📋 Mes templates</div>
+                <div class="gen-tab">✨ Générer</div>
+                <div class="gen-tab">📄 Éditer un PDF</div>
+                <div class="gen-tab">🕐 Mes documents (3)</div>
+              </div>
+              <div class="gen-body">
+                <div class="gen-left">
+                  <div class="gen-left-title">Templates</div>
+                  <div class="template-row active"><span>CCTP Ravalement standard</span><span class="template-type cctp">CCTP</span></div>
+                  <div class="template-row"><span>CR de réunion chantier</span><span class="template-type">CR</span></div>
+                  <div class="template-row"><span>Note de synthèse APD</span><span class="template-type">Note</span></div>
+                  <div class="template-row"><span>Rapport de visite</span><span class="template-type">Rapport</span></div>
+                </div>
+                <div class="gen-right">
+                  <div class="ai-badge">✨ Généré par IA</div>
+                  <div class="gen-doc-header">CAHIER DES CLAUSES TECHNIQUES PARTICULIÈRES</div>
+                  <div class="gen-doc-title">Réhabilitation Énergétique MPR</div>
+                  <div class="gen-doc-meta">AMOUROUX 1 · IMMOBILIERE DE TOULOUSE · 9 mai 2026</div>
+                  <div class="gen-section">
+                    <div class="gen-section-title">Art. 1 — Dispositions générales</div>
+                    <div class="gen-section-text">Le présent cahier définit les prescriptions techniques applicables aux travaux de ravalement et rénovation énergétique de la résidence AMOUROUX 1...</div>
+                  </div>
+                  <div class="gen-section">
+                    <div class="gen-section-title">Art. 2 — Description des travaux</div>
+                    <div class="gen-section-text">Les travaux comprennent la dépose de l'enduit existant, la mise en œuvre d'une isolation thermique par l'extérieur (ITE) de 120mm...</div>
+                  </div>
+                  <div class="gen-actions">
+                    <div class="gen-btn gen-btn-primary">✓ Valider</div>
+                    <div class="gen-btn gen-btn-secondary">✏️ Modifier</div>
+                    <div class="gen-btn gen-btn-secondary">↓ PDF</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 3 — LITIGES -->
+    <div class="tool-panel" id="panel-litiges">
+      <div class="tool-panel-left">
+        <div class="tool-panel-eyebrow">Litiges & Assurance MAF</div>
+        <h3 class="tool-panel-title">Aucun litige<br><em>sans filet.</em></h3>
+        <p class="tool-panel-desc">Chaque sinistre déclaré, chaque procédure suivie, chaque implication MAF tracée. En cas de problème, vous avez tout sous la main en moins de 30 secondes.</p>
+        <ul class="tool-bullets">
+          <li><strong>4 stades de procédure</strong> — Amiable, Pré-contentieux, Judiciaire, MAF impliquée — avec alertes automatiques</li>
+          <li><strong>Suivi MAF intégré</strong> — implication oui/non sur chaque projet, archivage des échanges assureur</li>
+          <li><strong>Montants en jeu</strong> — visibilité globale sur l'exposition financière du cabinet</li>
+        </ul>
+      </div>
+      <div class="tool-mockup">
+        <div class="mockup-bar"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div><span class="mockup-filename">rigualcrm · litiges & MAF</span></div>
+        <div class="crm-shell" style="height:420px">
+          <div class="crm-sidebar">
+            <div class="crm-logo-area"><div class="crm-logo-name">RigualCRM</div><div class="crm-logo-sub">Gestion Architecture</div></div>
+            <div class="crm-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Projets</div>
+            <div class="crm-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Réunions</div>
+            <div class="crm-nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>Litiges</div>
+            <div class="crm-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Comptabilité</div>
+          </div>
+          <div class="crm-main">
+            <div class="crm-content" style="padding:.85rem">
+              <div class="lit-header">
+                <div><div class="lit-title">Litiges</div><div class="lit-sub">2 litiges actifs · Enjeu total : 38 500 €</div></div>
+                <div class="btn-blue">+ Nouveau litige</div>
+              </div>
+              <div class="lit-kpis">
+                <div class="lit-kpi"><div class="lit-kpi-icon">🤝</div><div class="lit-kpi-label">Amiable</div><div class="lit-kpi-num">1</div></div>
+                <div class="lit-kpi"><div class="lit-kpi-icon">⚠️</div><div class="lit-kpi-label">Pré-contentieux</div><div class="lit-kpi-num" style="color:#d93025">1</div></div>
+                <div class="lit-kpi"><div class="lit-kpi-icon">⚖️</div><div class="lit-kpi-label">Judiciaires</div><div class="lit-kpi-num">0</div></div>
+                <div class="lit-kpi maf"><div class="lit-kpi-icon">🛡️</div><div class="lit-kpi-label">MAF impliquée</div><div class="lit-kpi-num">1</div></div>
+              </div>
+              <div class="lit-filters">
+                <div class="lit-filter active">Tous les litiges</div>
+                <div class="lit-filter">Amiable</div>
+                <div class="lit-filter">Pré-contentieux</div>
+                <div class="lit-filter">MAF</div>
+              </div>
+              <div class="lit-table-head"><div>Titre</div><div>Projet</div><div>Statut</div><div>Enjeu</div><div>MAF</div><div>Ouvert le</div></div>
+              <div class="lit-row">
+                <div><div class="lit-name">Infiltration toiture</div><div class="lit-proj">Réhab. MPR AMOUROUX</div></div>
+                <div style="font-size:.62rem;color:#666">Rébahilitation<br>AMOUROUX 1</div>
+                <div><span class="lit-statut stat-precontentieux">Pré-contentieux</span></div>
+                <div class="lit-montant">26 000 €</div>
+                <div><span class="maf-badge maf-oui">✓ Oui</span></div>
+                <div class="lit-date">12 mars 2026</div>
+              </div>
+              <div class="lit-row">
+                <div><div class="lit-name">Malfaçon façade</div><div class="lit-proj">Programme PIC</div></div>
+                <div style="font-size:.62rem;color:#666">BOSQUETS PIC<br>WRS IMMO</div>
+                <div><span class="lit-statut stat-amiable">Amiable</span></div>
+                <div class="lit-montant">12 500 €</div>
+                <div><span class="maf-badge maf-non">— Non</span></div>
+                <div class="lit-date">3 avr. 2026</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 4 — DIRECTION -->
+    <div class="tool-panel" id="panel-direction">
+      <div class="tool-panel-left">
+        <div class="tool-panel-eyebrow">Pilotage Direction</div>
+        <h3 class="tool-panel-title">Le cabinet piloté<br><em>comme une entreprise.</em></h3>
+        <p class="tool-panel-desc">Vue Direction avec CA encaissé, facturé, prévisionnel et reste à percevoir. Charge de travail par collaborateur. Projets bloqués. Tout ce que la direction a besoin de voir en un coup d'œil.</p>
+        <ul class="tool-bullets">
+          <li><strong>3 vues tableau de bord</strong> — Opérationnel, Direction, Prévisionnel selon le niveau de lecture</li>
+          <li><strong>Charge de travail par collaborateur</strong> — nombre de projets, tâches en retard, alertes RH</li>
+          <li><strong>CA encaissé vs prévisionnel</strong> — suivi en temps réel de l'objectif annuel du cabinet</li>
+        </ul>
+      </div>
+      <div class="tool-mockup">
+        <div class="mockup-bar"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div><span class="mockup-filename">rigualcrm · direction</span></div>
+        <div class="crm-shell" style="height:420px">
+          <div class="crm-sidebar">
+            <div class="crm-logo-area"><div class="crm-logo-name">RigualCRM</div><div class="crm-logo-sub">Gestion Architecture</div></div>
+            <div class="crm-nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard</div>
+            <div class="crm-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Projets</div>
+            <div class="crm-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Comptabilité</div>
+          </div>
+          <div class="crm-main">
+            <div class="crm-content" style="padding:.85rem">
+              <div class="dash-title-block"><div class="dash-main-title">Tableau de bord</div><div class="dash-sub">Vue d'ensemble de votre activité</div></div>
+              <div class="dash-tabs"><div class="dash-tab">Opérationnel</div><div class="dash-tab active">Direction</div><div class="dash-tab">Prévisionnel</div></div>
+              <div class="kpi-grid">
+                <div class="kpi-card"><div class="kpi-icon" style="background:#e8f8ed">📈</div><div><div class="kpi-num" style="color:#1e7e34">284k€</div><div class="kpi-lbl">CA Encaissé</div><div class="kpi-sub" style="color:#1e7e34">71% du prév.</div></div></div>
+                <div class="kpi-card"><div class="kpi-icon" style="background:#e8f0fe">📋</div><div><div class="kpi-num">312k€</div><div class="kpi-lbl">CA Facturé</div><div class="kpi-sub" style="color:#3B6FE8">78% du prév.</div></div></div>
+                <div class="kpi-card"><div class="kpi-icon" style="background:#fff8e1">🎯</div><div><div class="kpi-num">400k€</div><div class="kpi-lbl">CA Prévisionnel</div><div class="kpi-sub">Objectif annuel</div></div></div>
+                <div class="kpi-card"><div class="kpi-icon" style="background:#fce8e8">⏳</div><div><div class="kpi-num" style="color:#d93025">28k€</div><div class="kpi-lbl">Reste à percevoir</div><div class="kpi-sub" style="color:#d93025">Facturé – Encaissé</div></div></div>
+              </div>
+              <div class="dash-widget" style="margin-top:.65rem">
+                <div class="dash-widget-title">Charge de travail</div>
+                <div class="collab-row"><div style="width:100%"><div style="display:flex;justify-content:space-between"><span class="collab-name">Alexis FLECHE</span><span class="collab-meta">2 projets · <span style="color:#d93025">1 retard</span></span></div><div class="collab-bar-track" style="width:100%;margin-top:.3rem"><div style="height:100%;width:75%;background:#d93025;border-radius:2px"></div></div></div></div>
+                <div class="collab-row"><div style="width:100%"><div style="display:flex;justify-content:space-between"><span class="collab-name">Thomas ESCANDELL</span><span class="collab-meta">2 projets · 0 retard</span></div><div class="collab-bar-track" style="width:100%;margin-top:.3rem"><div style="height:100%;width:60%;background:#3B6FE8;border-radius:2px"></div></div></div></div>
+                <div class="collab-row"><div style="width:100%"><div style="display:flex;justify-content:space-between"><span class="collab-name">Nicolas DVORAK</span><span class="collab-meta">1 projet · 0 retard</span></div><div class="collab-bar-track" style="width:100%;margin-top:.3rem"><div style="height:100%;width:30%;background:#3B6FE8;border-radius:2px"></div></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WHATSAPP -->
+<div class="wa-section" id="whatsapp">
+  <div class="wa-inner">
+    <div>
+      <p class="section-tag">Piloter depuis WhatsApp</p>
+      <h2 class="section-h" style="color:var(--blanc)">Votre CRM répond<br>à vos messages.<br><em style="color:var(--wa)">Comme un collaborateur.</em></h2>
+      <div class="divider"></div>
+      <p class="section-p">Pas besoin d'ouvrir une interface. Depuis le chantier, entre deux réunions, le dimanche soir — RigualCRM comprend, agit, et vous répond en temps réel.</p>
+
+      <div class="wa-intro-points">
+        <div class="wa-point">
+          <div class="wa-point-icon">📊</div>
+          <div class="wa-point-text"><strong>Pilotage financier</strong><span>CA encaissé, honoraires en attente, projets bloqués — une question, une réponse.</span></div>
+        </div>
+        <div class="wa-point">
+          <div class="wa-point-icon">📋</div>
+          <div class="wa-point-text"><strong>Gestion de projet</strong><span>Statut des phases, création de situations, relances clients — sans ouvrir l'interface.</span></div>
+        </div>
+        <div class="wa-point">
+          <div class="wa-point-icon">✍️</div>
+          <div class="wa-point-text"><strong>Génération de documents</strong><span>CCTP, comptes-rendus de réunion, propositions d'honoraires — générés à la demande.</span></div>
+        </div>
+        <div class="wa-point">
+          <div class="wa-point-icon">⚖️</div>
+          <div class="wa-point-text"><strong>Alertes litiges & MAF</strong><span>Notification immédiate sur tout sinistre, délai de réponse ou procédure en cours.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wa-phone">
+      <div class="wa-phone-header">
+        <div class="wa-phone-avatar">R</div>
+        <div><div class="wa-phone-name">RigualCRM</div><div class="wa-phone-status">● En ligne</div></div>
+      </div>
+      <div class="wa-phone-body">
+        <div class="wm-date-sep">Aujourd'hui 07:48</div>
+
+        <div class="wm out">Bonjour, donne-moi un point rapide sur le cabinet ce matin<div class="wm-time">07:48</div></div>
+        <div class="wm in">
+          <div class="wm-name">RigualCRM</div>
+          Bonjour 👋 Voici le point du <strong>9 mai 2026</strong> :<br><br>
+          <div class="wm-highlight">
+            📊 <strong>CA encaissé</strong> : 284 000 € (71% de l'objectif annuel)<br>
+            ⏳ <strong>Reste à percevoir</strong> : 28 000 €<br>
+            🏗️ <strong>Projets actifs</strong> : 5 en cours
+          </div>
+          <ul class="wm-list">
+            <li>1 tâche urgente en retard (Alexis FLECHE)</li>
+            <li>2 litiges actifs — enjeu total 38 500 €</li>
+            <li>Prochaine échéance : Réhab MPR le 15 juin</li>
+          </ul>
+          <div class="wm-time">07:48</div>
+        </div>
+
+        <div class="wm out">Qui a le plus de charge en ce moment ?<div class="wm-time">07:51</div></div>
+        <div class="wm in">
+          <div class="wm-name">RigualCRM</div>
+          Voici la charge par collaborateur :<br><br>
+          <ul class="wm-list">
+            <li><strong>Alexis FLECHE</strong> — 2 projets, 1 tâche en retard ⚠️</li>
+            <li><strong>Thomas ESCANDELL</strong> — 2 projets, 0 retard</li>
+            <li><strong>Nicolas DVORAK</strong> — 1 projet, 0 retard</li>
+            <li><strong>Mezyane AABACH</strong> — 0 projet actif</li>
+          </ul>
+          Je recommande de rebalancer AABACH sur un projet d'ESCANDELL.<div class="wm-time">07:52</div>
+        </div>
+
+        <div class="wm out">Ok. Où en est la réhab MPR exactement ?<div class="wm-time">08:03</div></div>
+        <div class="wm in">
+          <div class="wm-name">RigualCRM</div>
+          <strong>REHABILITATION ENERGETIQUE MPR</strong><br>
+          AMOUROUX 1 · IMMOBILIERE DE TOULOUSE<br><br>
+          <div class="wm-highlight">
+            Phase actuelle : <strong>APD — En cours</strong><br>
+            Honoraires : <strong>11 460 € validés / 38 200 € total</strong><br>
+            Reste : <strong>26 740 €</strong><br>
+            Date fin prévue : <strong>13 sept. 2026</strong>
+          </div>
+          Phases validées : EP ✓ ESQ ✓ APS ✓<br>
+          Phases à venir : PRO · DCE · ACT · DET · AOR<div class="wm-time">08:03</div>
+        </div>
+
+        <div class="wm out">Génère le CCTP ravalement pour ce projet<div class="wm-time">08:15</div></div>
+        <div class="wm in">
+          <div class="wm-name">RigualCRM</div>
+          ✨ Génération en cours avec le template <em>CCTP Ravalement standard</em>...<br><br>
+          Variables injectées :<br>
+          <ul class="wm-list">
+            <li>[[NOM_PROJET]] → Réhabilitation Énergétique MPR</li>
+            <li>[[RESIDENCE]] → AMOUROUX 1</li>
+            <li>[[DATE]] → 9 mai 2026</li>
+          </ul>
+          ✅ <strong>CCTP généré — 14 pages</strong><br>
+          📄 PDF disponible dans Documents du projet.<div class="wm-time">08:16</div>
+        </div>
+
+        <div class="wm out">Envoie-le à Jean Louis Gutierres par email<div class="wm-time">08:17</div></div>
+        <div class="wm in">
+          <div class="wm-name">RigualCRM</div>
+          ✅ Email envoyé à <strong>Jean Louis GUTIERRES</strong> (jl.gutierres@amouroux.fr)<br>
+          Objet : CCTP Ravalement — Réhabilitation MPR — 9 mai 2026<br><br>
+          Une copie a été archivée dans Documents du projet.<div class="wm-time">08:17</div>
+        </div>
+
+        <div class="wm out">C'est quoi le statut du litige sur la réhab ?<div class="wm-time">09:34</div></div>
+        <div class="wm in">
+          <div class="wm-name">RigualCRM</div>
+          <strong>Litige — Infiltration toiture</strong><br>
+          Projet : REHABILITATION MPR · AMOUROUX 1<br><br>
+          <div class="wm-highlight">
+            Statut : <strong>Pré-contentieux ⚠️</strong><br>
+            MAF impliquée : <strong>Oui</strong><br>
+            Enjeu financier : <strong>26 000 €</strong><br>
+            Ouvert le : 12 mars 2026
+          </div>
+          Prochain délai de réponse MAF : <strong>15 mai 2026</strong> (dans 6 jours)<div class="wm-time">09:34</div>
+        </div>
+
+        <div class="wm out">Génère le CR de la réunion de chantier de lundi<div class="wm-time">16:22</div></div>
+        <div class="wm in">
+          <div class="wm-name">RigualCRM</div>
+          ✨ CR de réunion chantier généré :<br><br>
+          <strong>Réunion de chantier — 6 mai 2026</strong><br>
+          Projet : REHABILITATION MPR<br>
+          Participants : JL Gutierres, A. Fleche, Dupont BTP<br><br>
+          <ul class="wm-list">
+            <li>Avancement gros œuvre : 65% ✓</li>
+            <li>Retard menuiseries ext. : 2 semaines signalé</li>
+            <li>Action : relance Renaud Plomberie avant le 12/05</li>
+          </ul>
+          📄 CR archivé · Envoi aux participants ?<div class="wm-time">16:23</div>
+        </div>
+
+        <div class="wm out">Oui, envoie à tous les participants<div class="wm-time">16:23</div></div>
+        <div class="wm in">
+          <div class="wm-name">RigualCRM</div>
+          ✅ CR envoyé à 3 participants :<br>
+          JL Gutierres · A. Fleche · Dupont BTP<br><br>
+          Archivé dans Réunions du projet.<div class="wm-time">16:23</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FONCTIONNALITÉS -->
+<div class="features-wrap" id="fonctionnalites">
+  <div class="features-inner">
+    <div class="features-header">
+      <div>
+        <p class="section-tag">Fonctionnalités</p>
+        <h2 class="section-h">Tout ce dont<br>un cabinet a besoin.<br><em>Rien de plus.</em></h2>
+        <div class="divider"></div>
+      </div>
+      <p class="section-p">Les architectes ne sont pas des commerciaux. RigualCRM ne prétend pas l'être non plus — c'est un outil de pilotage pensé pour la réalité du chantier et des honoraires.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feat"><div class="feat-ico">📐</div><div class="feat-t">Phases de mission</div><p class="feat-d">9 phases nativement intégrées. Avancement en temps réel, validation par PV, alertes jalons.</p><div class="feat-tags"><span class="feat-tag">ESQ</span><span class="feat-tag">APS</span><span class="feat-tag">APD</span><span class="feat-tag">PRO</span><span class="feat-tag">DCE</span><span class="feat-tag">ACT</span></div></div>
+      <div class="feat"><div class="feat-ico">💶</div><div class="feat-t">Honoraires & situations</div><p class="feat-d">Suivi phase par phase. Facturation par situations intégrée. Relances automatiques.</p><div class="feat-tags"><span class="feat-tag">Situations</span><span class="feat-tag">Encaissements</span><span class="feat-tag">Relances</span></div></div>
+      <div class="feat"><div class="feat-ico">✨</div><div class="feat-t">Générateur IA & CCTP</div><p class="feat-d">Importez vos anciens CCTP, laissez Claude les enrichir et les adapter à chaque nouveau projet.</p><div class="feat-tags"><span class="feat-tag">CCTP</span><span class="feat-tag">CR auto</span><span class="feat-tag">Templates</span></div></div>
+      <div class="feat"><div class="feat-ico">🏗️</div><div class="feat-t">Marchés de travaux</div><p class="feat-d">Suivi des marchés entreprises, avenants, situations, réceptions. Lié aux phases MOE.</p><div class="feat-tags"><span class="feat-tag">Marchés</span><span class="feat-tag">Avenants</span><span class="feat-tag">Réceptions</span></div></div>
+      <div class="feat"><div class="feat-ico">⚖️</div><div class="feat-t">Litiges & MAF</div><p class="feat-d">4 stades de procédure, suivi MAF intégré, archivage des pièces. Zéro surprise.</p><div class="feat-tags"><span class="feat-tag">MAF</span><span class="feat-tag">Amiable</span><span class="feat-tag">Judiciaire</span></div></div>
+      <div class="feat"><div class="feat-ico">📊</div><div class="feat-t">Pilotage Direction</div><p class="feat-d">CA encaissé, facturé, prévisionnel. Charge collaborateurs. 3 vues dashboard selon le profil.</p><div class="feat-tags"><span class="feat-tag">Direction</span><span class="feat-tag">Prévisionnel</span><span class="feat-tag">RH</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- POUR QUI -->
+<div class="forqui-wrap">
+  <div class="forqui-inner">
+    <p class="section-tag">Pour qui</p>
+    <h2 class="section-h" style="color:var(--blanc)">Taillé pour les cabinets<br>qui ont <em>grandi au-delà d'Excel.</em></h2>
+    <div class="divider"></div>
+    <div class="profiles">
+      <div class="profile">
+        <div class="profile-size">5–10</div>
+        <div class="profile-type">Le cabinet en structuration</div>
+        <ul class="profile-pts">
+          <li>Premiers associés, premiers chefs de projet</li>
+          <li>Besoin de visibilité sur la trésorerie honoraires</li>
+          <li>Onboarding en moins de 48h</li>
+          <li>Tarif accessible, sans engagement</li>
+        </ul>
+      </div>
+      <div class="profile featured">
+        <div class="profile-size">10–20</div>
+        <div class="profile-type" style="color:#fff;border-color:rgba(255,255,255,.12)">Le cabinet établi — cœur de cible</div>
+        <ul class="profile-pts">
+          <li>15 à 40 projets simultanés</li>
+          <li>Plusieurs chefs de projet à coordonner</li>
+          <li>Enjeux de facturation et trésorerie forts</li>
+          <li>Pilotage complet depuis WhatsApp</li>
+          <li>Toutes les fonctionnalités incluses</li>
+        </ul>
+      </div>
+      <div class="profile">
+        <div class="profile-size">20–30</div>
+        <div class="profile-type">L'agence structurée</div>
+        <ul class="profile-pts">
+          <li>Pôles et équipes multiples</li>
+          <li>Reporting direction et tableaux de bord</li>
+          <li>Gestion comptabilité et collaborateurs</li>
+          <li>Accompagnement dédié à l'implémentation</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-wrap" id="demo">
+  <div class="cta-inner">
+    <span class="section-tag">Prêt ?</span>
+    <h2 class="section-h">Votre prochain projet mérite<br><em>mieux qu'un tableur.</em></h2>
+    <p class="cta-desc">30 minutes de démo. On configure votre premier projet ensemble. Aucune carte bancaire requise. Opérationnel en 48h.</p>
+    <div class="cta-actions">
+      <a href="mailto:contact@rigualcrm.fr" class="btn-primary">Réserver une démo →</a>
+      <a href="#whatsapp" class="btn-wa">💬 Voir la démo WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo"><span class="footer-logo-dot"></span>RigualCRM · Gestion Architecture</div>
+  <div>contact@rigualcrm.fr · © 2025 · Tous droits réservés</div>
+</footer>
+
+<script>
+function showPanel(id, tab) {
+  document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tool-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  tab.classList.add('active');
+}
+</script>
+</body>
+</html>
